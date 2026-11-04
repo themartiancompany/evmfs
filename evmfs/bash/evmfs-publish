@@ -38,7 +38,8 @@ _crash_bash="${_lib}/libcrash-bash/crash-bash"
 _libevm="${_lib}/libevm/libevm"
 _libevmfs="${_lib}/evmfs/libevmfs"
 _sourced \
-  "${_crash_bash}" 2>"/dev/null" || \
+  "${_crash_bash}" \
+  2>"/dev/null" || \
 source \
   "${_crash_bash}"
 _sourced \
@@ -108,12 +109,12 @@ _file_size_check() {
     -b
   )
   _chunks_many="false"
-  _size="$(
+  _size=( $(
     du \
       "${_du_opts[@]}" \
-      "${_file}" |
-      awk \
-        '{print $1}')"
+      "${_file}")
+  )
+  _size="${_size[0]}"
   _msg=(
     "File '${_file}' has size '${_size}' bytes."
   )
