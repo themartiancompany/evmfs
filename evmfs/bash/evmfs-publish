@@ -420,6 +420,9 @@ _work_dir_setup() {
   mkdir \
     -p \
     "${_tmp_dir}"
+  chmod \
+    700 \
+    "${_cache_dir}"
 }
 
 _chunks_get() {
