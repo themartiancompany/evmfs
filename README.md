@@ -159,12 +159,29 @@ make \
 
 A full list of its software dependencies can be found in its
 [Ur](
-  https://github.com/themartiancompany/ur) uncensorable
-user repository and application store universal recipe,
+  https://github.com/themartiancompany/ur)
+uncensorable and undeletable user repository and
+application store universal recipe,
 hosted on the file system itself.
 An HTTP mirror is provided on The Martian Company's
 [Github](
   https://github.com/themartiancompany/evmfs-ur).
+
+The
+[`evmfs.js`](
+  https://github.com/themartiancompany/evmfs.js)
+Javascript reference implementation, included
+in the submodle at `evmfs/nodejs` can also
+be installed from the
+[NPM Registry](
+  https://npmjs.com/package/evmfs.js)
+using `npm`:
+
+```bash
+npm \
+  install \
+    "evmfs"
+```
 
 ### Documentation
 
@@ -184,6 +201,15 @@ source tree directory and installed onto the
 You can consult the manual from an online mirror of this
 repository. The `rst` source files are located in the `man`
 directory.
+
+### Donations
+
+The authors of the EVMFS are not used to ask for donations,
+but it's an euphemism to say this work is huge and foundamental
+for the development of the internet, so any form of
+[donation](
+  https://patreon.com/tallero)
+would sincerely be very much appreciated.
 
 ## License
 
