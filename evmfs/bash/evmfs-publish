@@ -906,7 +906,7 @@ _chunks_verify_bulk() {
       "${_retries_max}"
   )
   _checkpoint_verify_file_path="${_tmp_dir}/checkpoint.verify"
-  _chunks_total_run="$(( \
+  _chunks_total_run="$((
     "${_index_end}" - "${_index_start}" + 1))"
   _msg=(
     "Verifying '${_chunks_total_run}' published"
