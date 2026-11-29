@@ -442,7 +442,11 @@ _stats_file() {
     _hash \
     _lock_checkpoint_file \
     _msg=() \
-    _publish_checkpoint_file
+    _percentage_checked \
+    _percentage_locked \
+    _percentage_published \
+    _publish_checkpoint_file \
+    _verify_checkpoint_file
   _hash="$(
     _file_hash \
       "${_file}")"
@@ -581,48 +585,6 @@ _evmfs_status() {
       _stats_file \
         "${_target_uri}"
     fi
-    # _output_file="${_output_files["${_cursor}"]}"
-    # _uri_network_id="$(
-    #   _network_id_get \
-    #     "${_target_uri}")"
-    # _network_setup \
-    #   "${_uri_network_id}"
-    # _uri_contract="$(
-    #   _contract_get \
-    #     "${_target_uri}")"
-    # _contract_setup \
-    #   "${_uri_contract}"
-    # _uri_namespace="$(
-    #   _namespace_get \
-    #     "${_target_uri}")"
-    # _namespace_setup \
-    #   "${_uri_namespace}"
-    # _uri_hash="$(
-    #   _hash_get \
-    #     "${_target_uri}")"
-    # _hash_check \
-    #   "${_uri_hash}"
-    # _download="true"
-    # if [[ -e "${_output_file}" ]]; then
-    #   _output_file_hash="$(
-    #     _file_hash \
-    #       "${_output_file}")"
-    #   if [[ "${_output_file_hash}" == "${_uri_hash}" ]]; then
-    #     _msg=(
-    #       "File '${_target_uri}' already downloaded"
-    #       "at '${_output_file}'."
-    #     )
-    #     _msg_info \
-    #       "${_msg[*]}"
-    #     _download="false"
-    #   fi
-    # fi
-    # if [[ "${_download}" == "true" ]]; then
-    #   _resource_get \
-    #     "${_call_method}" \
-    #     "${_tasks_parallel}" \
-    #     "${_retries_max}"
-    # fi
   done
   return \
     0
@@ -760,12 +722,17 @@ _usage() {
       -d '' \
       _usage_text << \
         ENDUSAGETEXT || true
-Ethereum Virtual Machine file system file downloader
+
+Ethereum Virtual Machine file system operations status program.
 
 Usage:
   ${app_name}
     [options]
   ( [uri] )
+
+  arguments:
+    uri                     It can be a local file system
+                            uri (a path).
 
   networks:
 $(_display_networks \
@@ -960,7 +927,7 @@ while \
   esac
 done
 shift \
-  $(( \
+  $((
     OPTIND - 1 \
   ))
 for _uri in "$@"; do
