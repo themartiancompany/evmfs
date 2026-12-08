@@ -288,10 +288,13 @@ _speed_get() {
 
 _stats_display() {
   local \
+    _cache_dir_content \
+    _cache_dir_status \
     _file \
     _hash \
     _hashes=() \
     _hashes_active=() \
+    _hashes_checking=() \
     _hashes_locking=() \
     _hashes_publishing=() \
     _chunks_total \
@@ -306,6 +309,7 @@ _stats_display() {
       "${_cache_dir}" |
       sha256sum)"
   )
+  cache_dir_content="${_cache_dir_content[0]}"
   if [[ -e "${_data_dir}/cache-status" ]]; then
     _cache_dir_status="$(
       cat \
@@ -345,7 +349,6 @@ _stats_display() {
   )
   _msg_info \
     "${_msg[*]}"
-
   _msg=(
     "Looking for cached files."
   )
@@ -376,7 +379,7 @@ _stats_display() {
         "$(realpath \
              "$(dirname \
                   "${_file}")/../../..")")"
-    if [[ "${_file}" == *".publish" ]]; then
+    if [[ "${_file}" == *".publish"* ]]; then
       _hashes_publishing+=(
         "${_hash}"
       )
@@ -389,8 +392,13 @@ _stats_display() {
           "${_chunks_total}" + "${_chunks}"))"
       fi
     fi
-    if [[ "${_file}" == *".lock" ]]; then
+    if [[ "${_file}" == *".lock"* ]]; then
       _hashes_locking+=(
+        "${_hash}"
+      )
+    fi
+    if [[ "${_file}" == *".check"* ]]; then
+      _hashes_checking+=(
         "${_hash}"
       )
     fi
