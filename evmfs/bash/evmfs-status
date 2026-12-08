@@ -337,10 +337,12 @@ _stats_display() {
       du \
         -hs \
         "${_cache_dir}")"
-    echo \
+    printf \
+      "%s" \
       "${_size_total}" > \
       "${_data_dir}/cache-size"
-    echo \
+    printf \
+      "%s" \
       "${_cache_dir_content}" > \
       "${_data_dir}/cache-status"
   fi
