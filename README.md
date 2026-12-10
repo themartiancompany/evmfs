@@ -185,22 +185,29 @@ npm \
 
 ### Documentation
 
+Documentation is available in the
+[`docs`](
+  https://github.com/themartiancompany/evmfs-docs)
+sibmodule directory and it upon installation is
+placed onto the `<data-dir>/doc/evmfs` directory.
+
+#### Manuals
+
 Upon installation, manual can be consulted by typing:
 
 ```bash
   man \
     evmfs
 ```
+The `rst` source files are located in the
+[`man`](
+  https://github.com/themartiancompany/evmfs-man)
+submodule repository directory.
 
-Notes and other documentation are in the
-[`docs`](
-  docs)
-source tree directory and installed onto the
-`<data_dir>/doc/evmfs` directory.
-
-You can consult the manual from an online mirror of this
-repository. The `rst` source files are located in the `man`
-directory.
+All programs manuals have been made available in HTML
+format and are hosted on the manuals' submodule repository's
+[Github pages](
+  https://themartiancompany.github.io/evmfs-man).
 
 ### Standardization
 
