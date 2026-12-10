@@ -202,6 +202,18 @@ You can consult the manual from an online mirror of this
 repository. The `rst` source files are located in the `man`
 directory.
 
+### Standardization
+
+The EVMFS has been proposed both as an Ethereum standard
+and as Internet standard.
+You can follow the development of those processes at the
+following resources:
+
+- [Ethereum Improvement Proposal (EIP)](
+    https://github.com/themartiancompany/eips/tree/evmfs/EIPS/eip-5555.md)
+- [Internet Engineering Task Force (IETF) Request For Comment (RFC)](
+    https://github.com/themartiancompany/evmfs-rfc)
+
 ### Donations
 
 The authors of the EVMFS are not used to ask for donations,
