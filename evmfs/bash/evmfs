@@ -39,7 +39,8 @@ _crash_bash="${_lib}/libcrash-bash/crash-bash"
 _libevm="${_lib}/libevm/libevm"
 _libevmfs="${_lib}/evmfs/libevmfs"
 _sourced \
-  "${_crash_bash}" 2>/dev/null || \
+  "${_crash_bash}" \
+  2>"/dev/null" || \
   source \
     "${_crash_bash}"
 _sourced \
@@ -701,15 +702,65 @@ getopts_opts="$(
     "$(_libevm_app_getopts_params_get)" \
     "i:n:" \
     "$(_wallet_getopts_params_get)" \
-    "W:cvh")"
+    "W:"
+    "$(_crash_bash_getopts_params_get)")"
 while \
   getopts \
     "${getopts_opts}" \
     arg; do
   _wallet_getopts_case
   _libevm_app_getopts_case
+  _crash_bash_getopts_case
   case \
     "${arg}" in
+    -)
+      case \
+        "${OPTARG}" in
+        output-file)
+          output_files+=(
+            "${!OPTIND}"
+          )
+          OPTIND=$((
+            OPTIND + 1)) ;;
+        output-file=*)
+          output_files+=(
+            "${OPTARG#output-file=}"
+          )
+        index-network)
+          override_index_network="${!OPTIND}"
+          OPTIND=$((
+            OPTIND + 1)) ;;
+        index-network=*)
+          override_index_network="${OPTARG#index-network=}" ;;
+        lock-only)
+          override_lock_only="y"
+        lock-only=*)
+          override_lock_only="${OPTARG#lock_only=}"
+          if [[ "${override_lock_only}" != "n" && \
+                "${override_lock_only}" != "y"  ]]; then
+            _msg=(
+              "'Lock only' option can only"
+              "be 'y' or 'n'."
+            )
+            _msg_error \
+              "${_msg[*]}" \
+              1
+          fi ;;
+        *)
+          _arg="${_arg%=*}"
+          if [[ " $(_crash_bash_words_params_get) " != *" ${_arg} "* &&
+                " $(_libevm_words_params_get) " != *" ${_arg} "* ]]; then
+            _msg=(
+              "Invalid argument '${OPTARG}'."
+            )
+            _msg_error \
+              "${_msg[*]}" \
+              0
+            _set_overrides
+            _usage \
+              1
+          fi ;;
+      esac ;;
     o)
       output_files+=(
         "${OPTARG}") ;;
