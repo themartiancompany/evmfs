@@ -33,7 +33,8 @@ _lib="$(
 _crash_bash="${_lib}/libcrash-bash/crash-bash"
 _libevm="${_lib}/libevm/libevm"
 _sourced \
-  "${_crash_bash}" 2>/dev/null || \
+  "${_crash_bash}" \
+  2>"/dev/null" || \
   source \
     "${_crash_bash}"
 _sourced \
@@ -59,17 +60,39 @@ _get_conf_dir_path() {
     "${_dir}"
 }
 
+_config_dir_auto_detect() {
+  local \
+    _config_dir
+  _config_dir="${HOME}/.local/share/evmfs"
+  if [[ ! -v "override_config_dir" ]]; then
+    if [[ ! -e "${_config_dir}" ]]; then
+      mkdir \
+        -p \
+        "${_config_dir}"
+      chmod \
+        700 \
+        "${_config_dir}"
+    fi
+  fi
+  _set_override \
+    "cache" \
+    "dir" \
+    "${_config_dir}"
+}
+
 _cache_dir_auto_detect() {
   local \
     _cache_dir
   _cache_dir="${HOME}/.cache/evmfs"
-  if [[ ! -e "${_cache_dir}" ]]; then
-    mkdir \
-      -p \
-      "${_cache_dir}"
-    chmod \
-      700 \
-      "${_cache_dir}"
+  if [[ ! -v "override_cache_dir" ]]; then
+    if [[ ! -e "${_cache_dir}" ]]; then
+      mkdir \
+        -p \
+        "${_cache_dir}"
+      chmod \
+        700 \
+        "${_cache_dir}"
+    fi
   fi
   _set_override \
     "cache" \
@@ -81,13 +104,15 @@ _data_dir_auto_detect() {
   local \
     _data_dir
   _data_dir="${HOME}/.local/share/evmfs"
-  if [[ ! -e "${_data_dir}" ]]; then
-    mkdir \
-      -p \
-      "${_data_dir}"
-    chmod \
-      700 \
-      "${_data_dir}"
+  if [[ ! -v "override_data_dir" ]]; then
+    if [[ ! -e "${_data_dir}" ]]; then
+      mkdir \
+        -p \
+        "${_data_dir}"
+      chmod \
+        700 \
+        "${_data_dir}"
+    fi
   fi
   _set_override \
     "data" \

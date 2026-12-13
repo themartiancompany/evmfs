@@ -67,7 +67,10 @@ _global_variables() {
   input_files_amount=""
   output_files=()
   output_files_amount=""
+  target_networks_amount=""
+  config_dir=""
   cache_dir=""
+  data_dir=""
   command_args=()
   color=""
   quiet=""
@@ -91,22 +94,6 @@ _requirements() {
     'evmfs'
 }
 
-_get_conf_dir_path() {
-  local \
-    _dir
-  _dir="${HOME}/.config/${app_name}"
-  echo \
-    "${_dir}"
-}
-
-_cache_dir_auto_detect() {
-  local \
-    _dir
-  _dir="${HOME}/.cache/evmfs"
-  echo \
-    "${_dir}"
-}
-
 _evmfs() {
   local \
     _target_command="${1}" \
@@ -118,22 +105,26 @@ _evmfs() {
     _wallet_path="${7}" \
     _wallet_password="${8}" \
     _wallet_seed="${9}" \
-    _network="${10}" \
-    _api_key_path="${11}" \
-    _call_method="${12}" \
-    _index_network="${13}" \
-    _retries_max="${14}" \
-    _call_timeout="${15}" \
-    _lock_only="${16}" \
-    _chunk_length="${17}" \
-    _encoding_skip="${18}" \
-    _tasks_parallel="${19}" \
-    _cache_dir="${20}" \
-    _user_level="${21}" \
-    _input_files_amount="${22}" \
-    _output_files_amount="${23}" \
+    _target_networks_amount="${10}"
+    _network \ \
+    _api_key_path \
+    _call_method \
+    _index_network \
+    _retries_max \
+    _call_timeout \
+    _lock_only \
+    _chunk_length \
+    _encoding_skip \
+    _tasks_parallel \
+    _config_dir \
+    _cache_dir \
+    _data_dir \
+    _user_level \
+    _input_files_amount \
+    _output_files_amount \
     _target_key \
     _target_value \
+    _target_networks \
     _input_files=() \
     _output_files=() \
     _file \
@@ -143,7 +134,32 @@ _evmfs() {
     _args=() \
     _msg=()
   shift \
-    23
+    10
+  for _file \
+    in $(seq \
+           "${_target_networks_amount}"); do
+    _target_networks+=(
+      "${1}"
+    )
+    shift
+  done
+  _api_key_path="${1}"
+  _call_method="${2}"
+  _index_network="${3}"
+  _retries_max="${4}"
+  _call_timeout="${5}"
+  _lock_only="${6}"
+  _chunk_length="${7}"
+  _encoding_skip="${8}"
+  _tasks_parallel="${9}"
+  _cache_dir="${10}"
+  _config_dir="${11}"
+  _data_dir="${12}"
+  _user_level="${13}"
+  _input_files_amount="${14}"
+  _output_files_amount="${15}"
+  shift \
+    15
   for _file \
     in $(seq \
            "${_input_files_amount}"); do
@@ -190,11 +206,13 @@ _evmfs() {
         "${_wallet_password}"
     )
   fi
-  if [[ "${_network}" != "" ]]; then
-    _args+=(
-      -n
-        "${_network}"
-    )
+  if [[ "${_target_network[@]}" != "" ]]; then
+    for _network in "${_target_networks[@]}"; do
+      _args+=(
+        -n
+          "${_network}"
+      )
+    done
   fi
   if [[ "${_api_key_path}" != "" ]]; then
     _args+=(
@@ -420,6 +438,23 @@ _tasks_parallel_auto_detect() {
     "${_tasks_parallel}"
 }
 
+_target_networks_auto_detect() {
+  local \
+    _target_networks=()
+  if [[ "${target_networks[*]}" == "" ]]; then
+    if [[ "${target_network}" != "" ]]; then
+      target_networks+=(
+        "${target_network}"
+      )
+    else
+      target_networks+=(
+        "100"
+      )
+    fi
+  fi
+  target_networks_amount="${#target_networks[@]}"
+}
+
 _set_overrides() {
   if [[ -v override_quiet ]]; then
     quiet="${override_quiet}"
@@ -460,10 +495,9 @@ _set_overrides() {
     "evm-wallet" \
     "default" \
     "n"
-  _set_override \
-    "cache" \
-    "dir" \
-    "$(_cache_dir_auto_detect)"
+  _cache_dir_auto_detect
+  _config_dir_auto_detect
+  _data_dir_auto_detect
   _set_override \
     "call" \
     "method" \
@@ -511,6 +545,7 @@ _set_overrides() {
     "${fs_version}" \
     "${user_level}" \
     "${deployments_dir}"
+  _target_networks_auto_detect
 }
 
 # Show help usage, with an exit status.
@@ -539,93 +574,201 @@ Usage:
   ${app_name}
     [options]
     <command>
-      (<command-args>)
+    ( [command-arg] )
 
   commands:
+
     get
       [resource-uri]
+
+      Downloads the resource at the input 'evmfs://...' URI.
+      The '-o' ('--output-file <path>') option must be provided with
+      a file path as argument in order to save the file on
+      the computer and do not print it on standard output.
+
     publish
       [file-path]
 
+      Publishes the input files on the Ethereum Virtual
+      Machine File System.
+
+    status
+      [file-path]
+
+      Without arguments it returns information about
+      data managed by the client,
+      with arguments it returns information about
+      the file managed by the client.
+
   networks:
+
 $(_display_networks \
     "${_networks[@]}")
 
   options:
-     -m <call-method>       It can be 'standalone', 'bulk' or
-                            'simulate'
-                            Default: ${call_method}
-     -i <index-network>     EVM Network for the CrossChainFileSystem and
-                            the LengthLock contracts.
-                            Default: ${index_network}
-     -r <retries-max>       Maximum number of retries before
-                            failing.
-                            Default: ${retries_max}
-     -T <call-timeout>      Maximum number of milliseconds before
-                            declaring the call failed.
-                            Default: ${call_timeout}
-     -P <tasks-parallel>    How many calls tasks perform at any
-                            given time.
-                            Default: ${tasks_parallel}
+
+     -m <call-method>
+     --call-method <method>
+
+        It can be 'standalone', 'bulk' or 'simulate'
+        Default: ${call_method}
+
+     -i <index-network>
+     --index-network <network>
+
+        EVM Network for the 'CrossChainFileSystem' and
+        the 'LengthLock' contracts.
+        Default: ${index_network}
+
+     -r <retries-max>
+     --retries-max <number>
+
+        Maximum number of retries before
+        failing.
+        Default: ${retries_max}
+
+     -T <call-timeout>
+     --call-timeout <milliseconds>
+
+        Maximum number of milliseconds before
+        declaring the call failed.
+        Default: ${call_timeout}
+
+     -P <tasks-parallel>
+     --tasks-parallel <number>
+
+        How many calls tasks perform at any
+        given time.
+        Default: ${tasks_parallel}
 
   get options:
-     -o <output-file>       Path(s) of the file(s) in which to save
-                            the downloaded resource(s).
-                            Default: ${output_file}
+
+     -o <output-file>
+     --output-file <path>
+
+       Path(s) of the file(s) in which to save
+       the downloaded resource(s).
+       Default: ${output_file}
 
   publish options:
-     -L                     Skip check and publish and only lock
-                            the file.
-                            Default: ${lock_only}
-     -l <chunk-length>      Length of the encoded chunk.
-                            On EVM networks one can write up to
-                            around 24.000 characters
-                            but on some network it seems it
-                            is not possible to spend the amount
-                            of gas needed to write that much.
-                            Default: ${chunk_length} 
+
+     -L
+     --lock-only
+
+        Skip check and publish and only lock
+        the file.
+        Default: ${lock_only}
+
+     -l <chunk-length>
+     --chunk-length <number>
+
+        Length of the encoded chunk in the selected
+        encoding.
+        On EVM networks one can write up to
+        around 24.000 characters
+        but on some network it seems it
+        is not possible to spend the amount
+        of gas needed to write that much.
+        Default: ${chunk_length} 
 
   contract options:
-     -A <fs-address>        Address of the EVM file system
-                            on the network.
-                            Default: ${fs_address}
-     -C <ccfs-address>      Address of the CrossChainFileSystem
-                            contract on the network.
-                            Default: ${ccfs_address}
-     -V <fs-version>        Version of the target EVM file
-                            system.
-                            Default: ${fs_version}
+
+     -A <fs-address>
+     --fs-address <address>
+
+        Address of the EVM file system
+        on the network.
+        Default: ${fs_address}
+
+     -C <ccfs-address>
+     --ccfs-address <address>
+
+        Address of the CrossChainFileSystem
+        contract on the network.
+        Default: ${ccfs_address}
+
+     -V <fs-version>
+     --fs-version <version>
+
+        Version of the target EVM file system.
+        Default: ${fs_version}
 
   libevm options
-     -u                     Whether to retrieve file system
-                            address from user directory or custom
-                            deployment.
-                            Default: ${user_level}
-     -d <deployments-dir>   Contracts deployments directory.
-                            Default: ${deployments_dir}
-     -n <network>           EVM network name. Use either chain name
-                            or Chain ID.
-                            Default: ${target_network}
+
+     -u
+     --user-level
+
+        Whether to retrieve file system
+        address from user directory or custom
+        deployment.
+        Default: ${user_level}
+
+     -d <deployments-dir>
+     --deployments-dir <path>
+
+        Contracts deployments directory.
+        Default: ${deployments_dir}
+
+     -n <network>
+     --network <network>
+
+        EVM network name. Use either chain name
+        or Chain ID.
+        Default: ${target_network}
 
   credentials options:
-     -N <wallet-name>       Wallet name.
-                            Default: ${wallet_name}
-     -w <wallet-path>       Wallet path.
-                            Default: ${wallet_path}
-     -p <wallet-password>   Wallet password.
-                            Default: ${wallet_password}
-     -s <wallet-seed>       Wallet seed path.
-                            Default: ${wallet_seed}
-     -k <api-key>           Etherscan-like service key.
-                            Default: ${api_key}
+
+     -N <wallet-name>
+     --wallet-name <name>
+
+       Wallet name.
+       Default: ${wallet_name}
+
+     -w <wallet-path>
+     --wallet-path <path>
+
+       Wallet path.
+       Default: ${wallet_path}
+
+     -p <wallet-password>
+     --wallet-path <path>
+
+        Wallet password.
+        Default: ${wallet_password}
+
+     -s <wallet-seed>
+     --wallet-seed <path>
+
+        Wallet seed path.
+        Default: ${wallet_seed}
+
+     -k <api-key>
+     --api-key <path>
+
+        Etherscan-like service key.
+        Default: ${api_key}
 
   application options:
-     -W <cache-dir>         Work directory.
-                            Default: ${cache_dir}
 
-     -h                     This message.
-     -c                     Enable color output.
-     -v                     Enable verbose output.
+     -W <cache-dir>
+     --cache-dir <path>
+
+        Work directory.
+        Default: ${cache_dir}
+
+     -h
+     --help
+
+        This message.
+
+     -c
+     --color
+
+        Enable color output.
+     -v
+     --version
+
+        Enable verbose output.
 
 ENDUSAGETEXT
   _printf \
@@ -702,7 +845,7 @@ getopts_opts="$(
     "$(_libevm_app_getopts_params_get)" \
     "i:n:" \
     "$(_wallet_getopts_params_get)" \
-    "W:"
+    "U:W:J:"
     "$(_crash_bash_getopts_params_get)")"
 while \
   getopts \
@@ -725,17 +868,35 @@ while \
         output-file=*)
           output_files+=(
             "${OPTARG#output-file=}"
-          )
-        index-network)
-          override_index_network="${!OPTIND}"
+          ) ;;
+        call-method)
+          override_call_method="${!OPTIND}"
           OPTIND=$((
             OPTIND + 1)) ;;
-        index-network=*)
-          override_index_network="${OPTARG#index-network=}" ;;
+        call-method=*)
+          override_call_method="${OPTARG#call-method=}" ;;
+        retries-max)
+          override_retries_max="${!OPTIND}"
+          OPTIND=$((
+            OPTIND + 1)) ;;
+        retries-max=*)
+          override_retries_max="${OPTARG#retries_max=}" ;;
+        call-timeout)
+          override_call_timeout="${!OPTIND}"
+          OPTIND=$((
+            OPTIND + 1)) ;;
+        call-timeout=*)
+          override_call_timeout="${OPTARG#call-timeout=}" ;;
+        tasks-parallel)
+          override_tasks_parallel="${!OPTIND}"
+          OPTIND=$((
+            OPTIND + 1)) ;;
+        tasks-parallel=*)
+          override_tasks_parallel="${OPTARG#tasks-parallel=}" ;;
         lock-only)
-          override_lock_only="y"
+          override_lock_only="y" ;;
         lock-only=*)
-          override_lock_only="${OPTARG#lock_only=}"
+          override_lock_only="${OPTARG#lock-only=}"
           if [[ "${override_lock_only}" != "n" && \
                 "${override_lock_only}" != "y"  ]]; then
             _msg=(
@@ -746,9 +907,84 @@ while \
               "${_msg[*]}" \
               1
           fi ;;
+        chunk-length)
+          override_chunk_length="${!OPTIND}"
+          OPTIND=$((
+            OPTIND + 1)) ;;
+        chunk_length=*)
+          override_chunk_length="${OPTARG#chunk-length=}" ;;
+        encoding-skip)
+          override_encoding_skip="y" ;;
+        encoding-skip=*)
+          override_encoding_skip="${OPTARG#encoding-skip=}"
+          if [[ "${override_encoding_skip}" != "n" && \
+                "${override_encoding_skip}" != "y"  ]]; then
+            _msg=(
+              "Option 'encoding skip' can only"
+              "be 'y' or 'n'."
+            )
+            _msg_error \
+              "${_msg[*]}" \
+              1
+          fi ;;
+        fs-address)
+          override_fs_address="${!OPTIND}"
+          OPTIND=$((
+            OPTIND + 1)) ;;
+        fs-address=*)
+          override_fs_address="${OPTARG#fs-address=}" ;;
+        ccfs-address)
+          override_ccfs_address="${!OPTIND}"
+          OPTIND=$((
+            OPTIND + 1)) ;;
+        ccfs-address=*)
+          override_ccfs_address="${OPTARG#ccfs-address=}" ;;
+        fs-version)
+          override_fs_version="${!OPTIND}"
+          OPTIND=$((
+            OPTIND + 1)) ;;
+        fs-version=*)
+          override_fs_version="${OPTARG#fs-version=}" ;;
+        index-network)
+          override_index_network="${!OPTIND}"
+          OPTIND=$((
+            OPTIND + 1)) ;;
+        index-network=*)
+          override_index_network="${OPTARG#index-network=}" ;;
+        network)
+          override_target_network="${!OPTIND}"
+          target_networks+=(
+            "${!OPTIND}"
+          )
+          OPTIND=$((
+            OPTIND + 1)) ;;
+        network=*)
+          override_target_network="${OPTARG#target-network=}"
+          target_networks+=(
+            "${OPTARG#target-network=}"
+          ) ;;
+        config-dir)
+          override_config_dir="${!OPTIND}"
+          OPTIND=$((
+            OPTIND + 1)) ;;
+        config-dir=*)
+          override_config_dir="${OPTARG#config-dir=}" ;;
+        cache-dir)
+          override_cache_dir="${!OPTIND}"
+          OPTIND=$((
+            OPTIND + 1)) ;;
+        cache-dir=*)
+          override_cache_dir="${OPTARG#cache-dir=}" ;;
+        data-dir)
+          override_data_dir="${!OPTIND}"
+          OPTIND=$((
+            OPTIND + 1)) ;;
+        data-dir=*)
+          override_data_dir="${OPTARG#data-dir=}" ;;
         *)
           _arg="${_arg%=*}"
           if [[ " $(_crash_bash_words_params_get) " != *" ${_arg} "* &&
+                " $(_wallet_words_params_get)" != *" ${_arg} "* &&
                 " $(_libevm_words_params_get) " != *" ${_arg} "* ]]; then
             _msg=(
               "Invalid argument '${OPTARG}'."
@@ -764,8 +1000,6 @@ while \
     o)
       output_files+=(
         "${OPTARG}") ;;
-    i)
-      override_index_network="${OPTARG}" ;;
     m)
       override_call_method="${OPTARG}" ;;
     r)
@@ -786,10 +1020,19 @@ while \
       override_ccfs_address="${OPTARG}" ;;
     V)
       override_fs_version="${OPTARG}" ;;
+    i)
+      override_index_network="${OPTARG}" ;;
     n)
+      target_networks+=(
+        "${OPTARG}"
+      )
       override_target_network="${OPTARG}" ;;
+    U)
+      override_config_dir="${OPTARG}" ;;
     W)
       override_cache_dir="${OPTARG}" ;;
+    J)
+      override_data_dir="${OPTARG}" ;;
     c)
       override_color="y" ;;
     v)
@@ -853,6 +1096,7 @@ command_args+=(
 )
 _set_overrides
 _show_config
+_app_user_init
 app_opts=(
   "${target_command}"
   "${fs_address}"
@@ -863,7 +1107,8 @@ app_opts=(
   "${wallet_path}"
   "${wallet_password}"
   "${wallet_seed}"
-  "${target_network}"
+  "${target_networks_amount}"
+  "${target_networks[@]}"
   "${api_key}"
   "${call_method}"
   "${index_network}"
@@ -874,6 +1119,8 @@ app_opts=(
   "${encoding_skip}"
   "${tasks_parallel}"
   "${cache_dir}"
+  "${config_dir}"
+  "${data_dir}"
   "${user_level}"
   "${input_files_amount}"
   "${output_files_amount}"
