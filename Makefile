@@ -271,7 +271,11 @@ html:
 	  "data/favicon.ico" \
 	  "data/dark-mode.html" \
 	  "build"; \
-	for _file in *"tags.html" *.rst *.md; do \
+	for _file \
+	  in "favicon.html" \
+	     *"tags.html" \
+	     *".rst" \
+	     *".md"; do \
 	  sed \
 	    "s|insert.domain.here|$${_HTTP_URL}|g" \
 	    -i \
@@ -290,7 +294,9 @@ html:
 	  "build/index.html"; \
 	rm \
 	  -vf \
+	  "$${PWD}/build/favicon.html" \
 	  "$${PWD}/build/"*".tags.html" \
+	  "$${PWD}/build/"*".tags" \
 	  "$${PWD}/build/dark-mode.html" \
 	  "$${PWD}/build/"*.md \
 	  "$${PWD}/build/"*.rst;
@@ -325,6 +331,8 @@ build-html-md-pandoc:
 	      "$${PWD}/$${_file%.md}.tags.html" \
 	    -H \
 	      "dark-mode.html" \
+	    -H \
+	      "favicon.html" \
 	    -V \
 	      title:"" \
 	    -o \
@@ -352,6 +360,8 @@ build-html-rst-pandoc:
 	      "$${PWD}/$${_file%.rst}.tags.html" \
 	    -H \
 	      "dark-mode.html" \
+	    -H \
+	      "favicon.html" \
 	    -o \
 	      "$${PWD}/$${_file%.rst}.html"; \
 	done
