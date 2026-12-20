@@ -105,36 +105,37 @@ The EVMFS is a core component of the
   http://www.humaninstrumentalityproject.org),
 of the
 [Ur](
-  https://github.com/themartiancompany/ur)
+  https://ur.humaninstrumentalityproject.org)
 application store for Life and
 [DogeOS](
-  https://github.com/themartiancompany/dogeos)
+  https://dogeos.humaninstrumentalityproject.org)
 and it is a pre-requirement for the
 [*OpenPGP on Ethereum*](
-  https://github.com/themartiancompany/evm-gnupg)
+  https://evm-gnupg.docs.humaninstrumentalityproject.org/openpgp-on-ethereum.html)
 specification and the
 [*EVM Contracts Source Index*](
-  https://github.com/themartiancompany/evm-contracts-source-index),
+  https://evm-contracts-source-index.humaninstrumentalityproject.org),
 which allows Ethereum clients to perform
 contracts source verification on-chain natively
 without using a centralized explorer service.
 
 The EVMFS tree implementation is also known as the
 [*Git on Ethereum*](
-  https://github.com/themartiancompany/evm-git)
+  https://evm-git.humaninstrumentalityproject.org)
 specification.
 
 ### Installation
 
 The EVMFS has been officially published on the
 [Ur](
-  https://github.com/themartiancompany/ur),
+  https://ur.humanintrumentalityproject.org),
 the uncensorable, distributed, permissionless
 Life and DogeOS user repository and application store,
 so it can be seamlessly installed by typing
 
 ```bash
-ur evmfs
+ur \
+  evmfs
 ```
 
 Since the EVMFS is actually an Ur dependency, if
@@ -142,7 +143,7 @@ you're coming from a system not integrating
 or packaging the Ur, you may want to install
 a binary build from the
 [Fur](
-  https://github.com/themartiancompany/fur),
+  https://fur.humaninstrumentalityproject.org),
 the fallback user repository.
 
 #### Building from source
@@ -150,8 +151,6 @@ the fallback user repository.
 The project can be built and installed with GNU make.
 
 ```
-cd \
-  evmfs
 make
 make \
   install
@@ -159,12 +158,15 @@ make \
 
 A full list of its software dependencies can be found in its
 [Ur](
-  https://github.com/themartiancompany/ur)
+  https://ur.humaninstrumentalityproject.org)
 uncensorable and undeletable user repository and
-application store universal recipe,
+application store
+[universal recipe](
+  https://ur.man.humaninstrumentalityproject.org/UniversalRecipes.html),
 hosted on the file system itself.
 An HTTP mirror is provided on The Martian Company's
-[Github](
+Github namespace on
+[`themartiancompany/evmfs-ur`](
   https://github.com/themartiancompany/evmfs-ur).
 
 The
@@ -183,31 +185,59 @@ npm \
     "evmfs"
 ```
 
+A mirror of the source code is available on
+The Martian Company's Github on
+[`themartiancompany/evmfs`](
+  https://github.com/themartiancompany/evmfs).
+
 ### Documentation
 
-Documentation is available in the
-[`docs`](
-  https://github.com/themartiancompany/evmfs-docs)
-sibmodule directory and it upon installation is
-placed onto the `<data-dir>/doc/evmfs` directory.
+EVMFS documentation in HTML format
+can be consulted in HTTP on
+[`evmfs.docs.humaninstrumentalityproject.org`](
+  https://evmfs.docs.humaninstrumentalityproject.org).
+
+A mirror of the documentation is published on
+the
+[Github pages](
+  https://themartiancompany.github.io/evmfs-docs)
+of the `docs` documentation source code
+submodule Github mirror from The Martian Company at
+[`evmfs-docs`](
+  https://github.com/themartiancompany/evmfs-docs).
+
+The static binary repository, containing logo,
+screenshot and artworks is available for browsing on
+[`evmfs.data.humaninstrumentalityproject.org`](
+  https://evmfs.data.humaninstrumentalityproject.org)
+and it's correspondent to the
+[`data`](
+  https://github.com/themartiancompany/evmfs-data)
+submodule in the source code repository.
+
 
 #### Manuals
 
-Upon installation, manual can be consulted by typing:
+Manual entries can be consulted using the `man`
+utility and are automatically installed with the program.
 
 ```bash
-  man \
-    evmfs
+man \
+  evmfs
 ```
-The `rst` source files are located in the
-[`man`](
-  https://github.com/themartiancompany/evmfs-man)
-submodule repository directory.
 
-All programs manuals have been made available in HTML
-format and are hosted on the manuals' submodule repository's
-[Github pages](
-  https://themartiancompany.github.io/evmfs-man).
+The program manuals can be browsed in HTML format on
+[`evmfs.man.humaninstrumentalityproject.org`](
+  https://evmfs.man.humaninstrumentalityproject.org).
+
+A mirror is available on the
+[Github Pages](
+  https://themartiancompany.github.io/evmfs-man). 
+of the `man` documentation source code
+submodule Github mirror from The Martian Company at
+[`evmfs-man`](
+  https://github.com/themartiancompany/evmfs-man).
+
 
 ### Standardization
 
@@ -234,3 +264,6 @@ would sincerely be very much appreciated.
 
 The Ethereum Virtual File System is released under the terms of the
 GNU Affero General Public License Version 3.
+
+- [EVMFS Authors](
+    AUTHORS.rst)
