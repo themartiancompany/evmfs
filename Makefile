@@ -47,6 +47,22 @@ MAN_DIR?=$(DATA_DIR)/man
 BUILD_DIR=build
 BUILD_HTML_DIR=build-html
 
+_INSTALL_FILE=\
+  install \
+    -vDm644
+_INSTALL_DIR=\
+  install \
+    -vdm755
+_INSTALL_EXE=\
+  install \
+    -vDm755
+_MAKE_EXE=\
+  chmod \
+    755
+_MAKE_LINK=\
+  ln \
+    -sv
+
 MD_FILES=\
   $(wildcard \
       *.md)
@@ -70,22 +86,6 @@ _NODE_FILES:=\
   lock \
   publish \
   verify
-
-_INSTALL_FILE=\
-  install \
-    -vDm644
-_INSTALL_DIR=\
-  install \
-    -vdm755
-_INSTALL_EXE=\
-  install \
-    -vDm755
-_MAKE_EXE=\
-  chmod \
-    755
-_MAKE_LINK=\
-  ln \
-    -sv
 
 _INSTALL_CONTRACTS_DEPLOYMENT_FUN:=\
   install-contracts-deployments-$(SOLIDITY_COMPILER_BACKEND)
@@ -143,6 +143,9 @@ _PREPARE_TARGETS_ALL:=\
 _PUBLISH_TARGETS:=\
   gh-pages \
   publish-gh-pages
+_PUBLISH_TARGETS_ALL:=\
+  $(_PUBLISH_TARGETS_ALL) \
+  publish
 _UNINSTALL_SCRIPTS_TARGETS:=\
   uninstall-bash-scripts \
   uninstall-node-scripts
@@ -368,16 +371,12 @@ build-html-rst-pandoc:
 	      "$${PWD}/$${_file%.rst}.html"; \
 	done
 
-
 build-npm:
 
-	git \
-	  submodule \
-	  update \
-	    --init \
-	    "$(_PROJECT)/nodejs"
+	make \
+	  prepare-scripts
 	cd \
-	  "$(_PROJECT)/nodejs"
+	  "$(_PROJECT)/nodejs"; \
 	make \
 	  "build-npm"
 
