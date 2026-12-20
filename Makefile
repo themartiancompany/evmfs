@@ -490,6 +490,15 @@ install-contracts-deployments-hardhat:
 	    "n" \
 	  install_deployments
 
+install-data:
+
+	$(_INSTALL_FILE) \
+	  "data/$(_PROJECT).png" \
+	  "$(ICONS_DIR)/$(_PROJECT).png"
+	$(_INSTALL_FILE) \
+	  "data/$(_PROJECT)-logo.png" \
+	  "$(ICONS_DIR)/$(_PROJECT)-logo.png"
+
 install-doc:
 
 	cd \
@@ -508,6 +517,13 @@ install-bash-scripts:
 	  "$(_PROJECT)/bash/lib$(_PROJECT)" \
 	  "$(LIB_DIR)/lib$(_PROJECT)"
 
+install-man:
+
+	cd \
+	  "man"; \
+	make \
+	  install
+
 install-node-scripts:
 
 	git \
@@ -521,15 +537,18 @@ install-node-scripts:
 	make \
 	  build-npm
 
-install-man:
+publish: publish-gh-pages
 
-	$(_INSTALL_DIR) \
-	  "$(MAN_DIR)/man1"
-	for _file in $(_BASH_FILES); do \
-	  rst2man \
-	    "man/$${_file}.1.rst" \
-	    "$(MAN_DIR)/man1/$${_file}.1"; \
-	done
+publish-gh-pages:
+
+	make \
+	  "gh-pages"; \
+	cd \
+	  "build"; \
+	git \
+	  push \
+	    "origin-$(_GITHUB_NS)" \
+	    "gh-pages"
 
 uninstall-bash-scripts:
 
