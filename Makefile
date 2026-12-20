@@ -45,6 +45,7 @@ BIN_DIR=$(DESTDIR)$(PREFIX)/bin
 LIB_DIR=$(DESTDIR)$(PREFIX)/lib/$(_PROJECT)
 MAN_DIR?=$(DATA_DIR)/man
 BUILD_DIR=build
+BUILD_HTML_DIR=build-html
 
 MD_FILES=\
   $(wildcard \
@@ -181,7 +182,8 @@ clean:
 
 	rm \
 	  -rf \
-	  "$(BUILD_DIR)"
+	  "$(BUILD_DIR)" \
+	  "$(BUILD_HTML_DIR)"
 
 shellcheck:
 
@@ -242,11 +244,11 @@ html:
 
 	mkdir \
 	  -p \
-	  "build"
+	  "$(BUILD_HTML_DIR)"
 	sed \
 	  "s/insert.version.here/$(_VERSION)/g" \
 	  "variables.rst" > \
-	  "build/variables.rst"; \
+	  "$(BUILD_HTML_DIR)/variables.rst"; \
 	_HTTP_URL="$(_HTTP_URL)"; \
 	_DATA_HTTP_URL="$(_DATA_HTTP_URL)"; \
 	if [[ "$(_GHPAGES_CUSTOM_DOMAIN)" == "false" ]]; then \
@@ -256,11 +258,11 @@ html:
 	sed \
 	  "s|insert.domain.here|$${_HTTP_URL}|g" \
 	  -i \
-	  "build/variables.rst"; \
+	  "$(BUILD_HTML_DIR)/variables.rst"; \
 	sed \
 	  "s|insert.data.domain.here|$${_DATA_HTTP_URL}|g" \
 	  -i \
-	  "build/variables.rst"; \
+	  "$(BUILD_HTML_DIR)/variables.rst"; \
 	cp \
 	  -r \
 	  "COPYING" \
@@ -270,7 +272,7 @@ html:
 	  *".tags" \
 	  "data/favicon.ico" \
 	  "data/dark-mode.html" \
-	  "build"; \
+	  "$(BUILD_HTML_DIR)"; \
 	for _file \
 	  in "favicon.html" \
 	     *"tags.html" \
@@ -279,32 +281,32 @@ html:
 	  sed \
 	    "s|insert.domain.here|$${_HTTP_URL}|g" \
 	    -i \
-	    "build/$${_file}"; \
+	    "$(BUILD_HTML_DIR)/$${_file}"; \
 	  sed \
 	    "s|insert.data.domain.here|$${_DATA_HTTP_URL}|g" \
 	    -i \
-	    "build/$${_file}"; \
+	    "$(BUILD_HTML_DIR)/$${_file}"; \
 	done; \
 	make \
 	  build-html-md-$(HTML_GENERATOR); \
 	make \
 	  build-html-rst-$(HTML_GENERATOR); \
 	cp \
-	  "build/README.html" \
-	  "build/index.html"; \
+	  "$(BUILD_HTML_DIR)/README.html" \
+	  "$(BUILD_HTML_DIR)/index.html"; \
 	rm \
 	  -vf \
-	  "$${PWD}/build/favicon.html" \
-	  "$${PWD}/build/"*".tags.html" \
-	  "$${PWD}/build/"*".tags" \
-	  "$${PWD}/build/dark-mode.html" \
-	  "$${PWD}/build/"*.md \
-	  "$${PWD}/build/"*.rst;
+	  "$(BUILD_HTML_DIR)/favicon.html" \
+	  "$(BUILD_HTML_DIR)/"*".tags.html" \
+	  "$(BUILD_HTML_DIR)/"*".tags" \
+	  "$(BUILD_HTML_DIR)/dark-mode.html" \
+	  "$(BUILD_HTML_DIR)/"*.md \
+	  "$(BUILD_HTML_DIR)/"*.rst;
 
 build-html-md-pandoc:
 
 	cd \
-	  "build"; \
+	  "$(BUILD_HTML_DIR)"; \
 	for _file in $(MD_FILES); do \
 	  _msg=( \
 	    "Processing $${_file}" \
@@ -342,7 +344,7 @@ build-html-md-pandoc:
 build-html-rst-pandoc:
 
 	cd \
-	  "build"; \
+	  "$(BUILD_HTML_DIR)"; \
 	for _file in $(DOCS_RST_FILES); do \
 	  _msg=( \
 	    "Processing $${_file}" \
@@ -397,17 +399,17 @@ gh-pages:
 	    "https://github.com/$(_GITHUB_NS)/$(_PROJECT)" \
 	    --branch \
 	      "gh-pages" \
-	    "build" || \
+	    "$(BUILD_HTML_DIR)" || \
 	true; \
 	git \
 	  init \
-	    "build" \
+	    "$(BUILD_HTML_DIR)" \
 	    --initial-branch \
 	      "gh-pages" || \
 	true; \
 	git \
 	  -C \
-	    "build" \
+	    "$(BUILD_HTML_DIR)" \
 	  remote \
 	    add \
 	      "origin-$(_GITHUB_NS)" \
@@ -415,7 +417,7 @@ gh-pages:
 	true; \
 	git \
 	  -C \
-	    "build" \
+	    "$(BUILD_HTML_DIR)" \
 	  pull \
 	    "origin-$(_GITHUB_NS)" \
 	      "gh-pages" || \
@@ -423,7 +425,7 @@ gh-pages:
 	make \
 	  html; \
 	cd \
-	  build; \
+	  $(BUILD_HTML_DIR); \
 	git \
 	  add \
 	    "COPYING" \
@@ -554,7 +556,7 @@ publish-gh-pages:
 	make \
 	  "gh-pages"; \
 	cd \
-	  "build"; \
+	  "$(BUILD_HTML_DIR)"; \
 	git \
 	  push \
 	    "origin-$(_GITHUB_NS)" \
