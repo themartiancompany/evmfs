@@ -25,15 +25,33 @@
 #    If not, see <https://www.gnu.org/licenses/>.
 
 SHELL=bash
+_PROJECT=evmfs
+_GHPAGES_CUSTOM_DOMAIN ?= true
+_DOMAIN_ROOT ?= humaninstrumentalityproject.org
+_DOMAIN ?= $(_PROJECT).$(_DOMAIN_ROOT)
+_DATA_DOMAIN ?= $(_PROJECT).data.$(_DOMAIN_ROOT)
+_GITHUB_NS ?= themartiancompany
+_GHPAGES_HTTP_URL ?= https://$(_GITHUB_NS).github.io/$(_PROJECT)
+_GHPAGES_DATA_HTTP_URL ?= https://$(_GITHUB_NS).github.io/$(_PROJECT)-data
+_HTTP_URL ?= https://$(_DOMAIN)
+_DATA_HTTP_URL ?= https://$(_DATA_DOMAIN)
+HTML_GENERATOR ?= pandoc
 PREFIX ?= /usr/local
 SOLIDITY_COMPILER_BACKEND ?= solc
-_PROJECT=evmfs
-DOC_DIR=$(DESTDIR)$(PREFIX)/share/doc/$(_PROJECT)
+DATA_DIR=$(DESTDIR)$(PREFIX)/share
+ICONS_DIR=$(DATA_DIR)/icons
+DOC_DIR=$(DATA_DIR)/doc/$(_PROJECT)
 BIN_DIR=$(DESTDIR)$(PREFIX)/bin
 LIB_DIR=$(DESTDIR)$(PREFIX)/lib/$(_PROJECT)
-MAN_DIR?=$(DESTDIR)$(PREFIX)/share/man
+MAN_DIR?=$(DATA_DIR)/man
 BUILD_DIR=build
 
+MD_FILES=\
+  $(wildcard \
+      *.md)
+RST_FILES=\
+  $(wildcard \
+      *.rst)
 DOC_FILES=\
   $(wildcard *.rst) \
   $(wildcard docs/*.md)
@@ -61,12 +79,19 @@ _INSTALL_DIR=\
 _INSTALL_EXE=\
   install \
     -vDm755
+_MAKE_EXE=\
+  chmod \
+    755
+_MAKE_LINK=\
+  ln \
+    -sv
 
 _INSTALL_CONTRACTS_DEPLOYMENT_FUN:=\
   install-contracts-deployments-$(SOLIDITY_COMPILER_BACKEND)
 _BUILD_TARGETS:=\
   build-npm \
-  contracts
+  contracts \
+  html
 _BUILD_TARGETS_ALL:=\
   all \
   $(_BUILD_TARGETS)
@@ -104,7 +129,19 @@ _INSTALL_TARGETS_ALL:=\
   install \
   $(_INSTALL_DOC_TARGETS) \
   $(_INSTALL_CONTRACTS_TARGETS_ALL) \
-  $(_INSTALL_SCRIPTS_TARGETS_ALL)
+  $(_INSTALL_SCRIPTS_TARGETS_ALL) \
+  install-data
+_PREPARE_TARGETS:=\
+  prepare-all \
+  prepare-data \
+  prepare-man \
+  prepare-scripts
+_PREPARE_TARGETS_ALL:=\
+  prepare \
+  $(_PREPARE_TARGETS)
+_PUBLISH_TARGETS:=\
+  gh-pages \
+  publish-gh-pages
 _UNINSTALL_SCRIPTS_TARGETS:=\
   uninstall-bash-scripts \
   uninstall-node-scripts
@@ -112,6 +149,7 @@ _UNINSTALL_SCRIPTS_TARGETS_ALL:=\
   $(_UNINSTALL_SCRIPTS_TARGETS) \
   uninstall-scripts
 _UNINSTALL_TARGETS:=\
+  uninstall-man \
   uninstall-scripts
 _UNINSTALL_TARGETS_ALL:=\
   $(_UNINSTALL_SCRIPTS_TARGETS_ALL) \
@@ -121,6 +159,8 @@ _PHONY_TARGETS:=\
   $(_CHECK_TARGETS_ALL) \
   $(_CLEAN_TARGETS_ALL) \
   $(_INSTALL_TARGETS_ALL) \
+  $(_PREPARE_TARGET_ALL) \
+  $(_PUBLISH_TARGET_ALL) \
   $(_UNINSTALL_TARGETS_ALL)
 
 all: $(_BUILD_TARGETS)
@@ -148,9 +188,174 @@ shellcheck:
 	for _file in $(_BASH_FILES); do \
 	  shellcheck \
 	    -s \
-	      bash \
+	      "bash" \
 	    "$(_PROJECT)/bash/$${_file}"; \
 	done
+
+prepare: prepare-man prepare-scripts
+
+prepare-all:
+
+	git \
+	  submodule \
+	  --init \
+	  --recursive || \
+	true
+
+prepare-data:
+
+	git \
+	  submodule \
+	    update \
+	    --init \
+	      "data" || \
+	true
+
+prepare-doc:
+
+	git \
+	  submodule \
+	    update \
+	    --init \
+	      "docs" || \
+	true
+
+prepare-man:
+
+	git \
+	  submodule \
+	    update \
+	    --init \
+	      "man" || \
+	true
+
+prepare-scripts:
+
+	git \
+	  submodule \
+	    update \
+	    --init \
+	      "$(_PROJECT)/nodejs" || \
+	true
+
+html:
+
+	mkdir \
+	  -p \
+	  "build"
+	sed \
+	  "s/insert.version.here/$(_VERSION)/g" \
+	  "variables.rst" > \
+	  "build/variables.rst"; \
+	_HTTP_URL="$(_HTTP_URL)"; \
+	_DATA_HTTP_URL="$(_DATA_HTTP_URL)"; \
+	if [[ "$(_GHPAGES_CUSTOM_DOMAIN)" == "true" ]]; then \
+	  _HTTP_URL="$(_GHPAGES_HTTP_URL)"; \
+	  _DATA_HTTP_URL="$(_GHPAGES_DATA_HTTP_URL)"; \
+	fi; \
+	sed \
+	  "s|insert.domain.here|$${_HTTP_URL}|g" \
+	  -i \
+	  "build/variables.rst"; \
+	sed \
+	  "s|insert.data.domain.here|$${_DATA_HTTP_URL}|g" \
+	  -i \
+	  "build/variables.rst"; \
+	cp \
+	  -r \
+	  "COPYING" \
+	  $(MD_FILES) \
+	  $(RST_FILES) \
+	  *".html" \
+	  *".tags" \
+	  "data/favicon.ico" \
+	  "data/dark-mode.html" \
+	  "build"; \
+	for _file in *"tags.html" *.rst *.md; do \
+	  sed \
+	    "s|insert.domain.here|$${_HTTP_URL}|g" \
+	    -i \
+	    "build/$${_file}"; \
+	  sed \
+	    "s|insert.data.domain.here|$${_DATA_HTTP_URL}|g" \
+	    -i \
+	    "build/$${_file}"; \
+	done; \
+	make \
+	  build-html-md-$(HTML_GENERATOR); \
+	make \
+	  build-html-rst-$(HTML_GENERATOR); \
+	cp \
+	  "build/README.html" \
+	  "build/index.html"; \
+	rm \
+	  -vf \
+	  "$${PWD}/build/"*".tags.html" \
+	  "$${PWD}/build/dark-mode.html" \
+	  "$${PWD}/build/"*.md \
+	  "$${PWD}/build/"*.rst;
+
+build-html-md-pandoc:
+
+	cd \
+	  "build"; \
+	for _file in $(MD_FILES); do \
+	  _msg=( \
+	    "Processing $${_file}" \
+	  ); \
+	  echo \
+	    "$${_msg[*]}"; \
+	  sed \
+	    "s/.md)/.html)/g" \
+	    -i \
+	    "$${PWD}/$${_file}"; \
+	  sed \
+	    "s/.rst)/.html)/g" \
+	    -i \
+	    "$${PWD}/$${_file}"; \
+	  cat \
+	    "$${PWD}/$${_file%.md}.tags" \
+	    "$${PWD}/$${_file}" > \
+	    "$${PWD}/$${_file%.md}.web.md"; \
+	  pandoc \
+	    --verbose \
+	    -s \
+	      "$${PWD}/$${_file%.md}.web.md" \
+	    -H \
+	      "$${PWD}/$${_file%.md}.tags.html" \
+	    -H \
+	      "dark-mode.html" \
+	    -V \
+	      title:"" \
+	    -o \
+	      "$${PWD}/$${_file%.md}.html"; \
+	done
+
+build-html-rst-pandoc:
+
+	cd \
+	  "build"; \
+	for _file in $(DOCS_RST_FILES); do \
+	  _msg=( \
+	    "Processing $${_file}" \
+	  ); \
+	  echo \
+	    "$${_msg[*]}"; \
+	  rst2html \
+	    "$${PWD}/$${_file}" \
+	    "$${PWD}/$${_file%.rst}.html"; \
+	  pandoc \
+	    --verbose \
+	    -s \
+	      "$${PWD}/$${_file}" \
+	    -H \
+	      "$${PWD}/$${_file%.rst}.tags.html" \
+	    -H \
+	      "dark-mode.html" \
+	    -o \
+	      "$${PWD}/$${_file%.rst}.html"; \
+	done
+
 
 build-npm:
 
@@ -174,6 +379,52 @@ contracts:
 	    "$(SOLIDITY_COMPILER_BACKEND)" \
 	  -w \
 	    "$(BUILD_DIR)"
+
+gh-pages:
+
+	git \
+	  clone \
+	    "https://github.com/$(_GITHUB_NS)/$(_PROJECT)" \
+	    --branch \
+	      "gh-pages" \
+	    "build" || \
+	true; \
+	git \
+	  init \
+	    "build" \
+	    --initial-branch \
+	      "gh-pages" || \
+	true; \
+	git \
+	  -C \
+	    "build" \
+	  remote \
+	    add \
+	      "origin-$(_GITHUB_NS)" \
+	      "github:$(_GITHUB_NS)/$(_PROJECT)" || \
+	true; \
+	git \
+	  -C \
+	    "build" \
+	  pull \
+	    "origin-$(_GITHUB_NS)" \
+	      "gh-pages" || \
+	true; \
+	make \
+	  html; \
+	cd \
+	  build; \
+	git \
+	  add \
+	    "COPYING" \
+            "favicon.ico" \
+	    *".html"; \
+	git \
+ 	  commit \
+	    -a \
+	    -S \
+	    -m \
+	    "Build HTML pages."
 
 install-contracts-sources:
 
@@ -241,20 +492,10 @@ install-contracts-deployments-hardhat:
 
 install-doc:
 
-	$(_INSTALL_FILE) \
-	  $(DOC_FILES) \
-	  -t $(DOC_DIR)
-	mv \
-	  "$(DOC_DIR)/README.md" \
-	  "$(DOC_DIR)/docs.README.md"
-	$(_INSTALL_FILE) \
-	  "README.md" \
-	  "$(DOC_DIR)/README.md"
-	$(_INSTALL_DIR) \
-	  "$(DOC_DIR)/media"
-	$(_INSTALL_FILE) \
-	  "docs/media/evmfs.png" \
-	  "$(DOC_DIR)/media/evmfs.png"
+	cd \
+	  "docs"; \
+	make \
+	  install-doc
 
 install-bash-scripts:
 
@@ -297,6 +538,15 @@ uninstall-bash-scripts:
 	    -r \
 	    "$(BIN_DIR)/$${_file}"; \
 	done
+
+uninstall-man:
+
+	make \
+	  prepare
+	cd \
+	  "man"; \
+	make \
+	  uninstall
 
 uninstall-node-scripts:
 
